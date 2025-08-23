@@ -1,3 +1,4 @@
+import rest_framework.views
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters, permissions, viewsets
 from rest_framework.generics import (CreateAPIView, DestroyAPIView,
@@ -9,14 +10,21 @@ from .models import Payment, User
 from .serializers import PaymentSerializer, UserSerializer
 
 
+class YourAPIView(rest_framework.views.APIView):
+    filter_backends = [DjangoFilterBackend]
+
+
 class PaymentViewSet(viewsets.ModelViewSet):
     queryset = Payment.objects.all()
     serializer_class = PaymentSerializer
     filter_backends = [DjangoFilterBackend, filters.OrderingFilter]
-    filters_fields = (
+    filterset_fields = (
+        "user",
+        "date",
         "paid_course",
         "paid_lesson",
-        "type",
+        "amount",
+        "payment_type",
     )
     ordering_fields = ("payment_date",)
 
@@ -49,3 +57,4 @@ class UserUpdateAPIView(UpdateAPIView):
 
 class UserDestroyAPIView(DestroyAPIView):
     queryset = User.objects.all()
+
