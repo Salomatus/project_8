@@ -2,25 +2,29 @@ from django.views.generic import TemplateView
 from rest_framework.generics import (CreateAPIView, DestroyAPIView,
                                      ListAPIView, RetrieveAPIView,
                                      UpdateAPIView, get_object_or_404)
-from rest_framework.viewsets import ModelViewSet
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from .models import Course, Lesson, Subscription
-from .paginations import CustomPagination
-from .serializers import CourseSerializer, LessonSerializer
+from rest_framework.viewsets import ModelViewSet
+
 from users.permissions import IsModer, IsOwner
 
-
-
-class HomePageView(TemplateView):
-    template_name = "home.html"
+from .models import Course, Lesson, Subscription
+from .paginations import CustomPagination
+from .serializers import (CourseDetailSerializer, CourseSerializer,
+                          LessonSerializer)
 
 
 class CourseViewSet(ModelViewSet):
     serializer_class = CourseSerializer
     queryset = Course.objects.all()
     pagination_class = CustomPagination
+
+    def get_serializer_class(self):
+        if self.action == "retrieve":
+            return CourseDetailSerializer
+        return CourseSerializer
+
 
     def perform_create(self, serializer):
         """Привязка курса к авторизованному пользователю"""
@@ -37,6 +41,7 @@ class CourseViewSet(ModelViewSet):
         elif self.action == "destroy":
             self.permission_classes = (~IsModer | IsOwner,)
         return super().get_permissions()
+
 
 class LessonCreateApiView(CreateAPIView):
     serializer_class = LessonSerializer
