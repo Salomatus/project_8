@@ -1,5 +1,5 @@
-from django.db import models
 from django.conf import settings
+from django.db import models
 
 
 class Course(models.Model):
@@ -88,6 +88,7 @@ class Lesson(models.Model):
 
     def __str__(self):
         return self.title
+
 
 class Subscription(models.Model):
     user = models.ForeignKey(
