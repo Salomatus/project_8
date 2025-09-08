@@ -1,5 +1,5 @@
-from django.db import models
 from django.conf import settings
+from django.db import models
 
 
 class Course(models.Model):
@@ -30,6 +30,18 @@ class Course(models.Model):
         verbose_name="Владелец",
         help_text="Укажите владельца курса",
     )
+    price = models.PositiveIntegerField(
+        default=0,
+        blank=True,
+        null=True,
+        verbose_name='Цена курса'
+    )
+    stripe_product_id = models.CharField(
+        max_length=100,
+        blank=True,
+        null=True,
+        verbose_name="ID продукта Stripe"
+    )
 
     class Meta:
         verbose_name = "Курс"
@@ -53,7 +65,7 @@ class Lesson(models.Model):
         null=True,
     )
     picture = models.ImageField(
-        upload_to="lms/pictures",
+        upload_to="catalogs/pictures",
         verbose_name="картинка",
         blank=True,
         null=True,
@@ -63,7 +75,7 @@ class Lesson(models.Model):
         Course,
         on_delete=models.CASCADE,
         verbose_name="курс",
-        help_text="выберите курс",
+        help_text="Укажите курс, к которому относится урок",
         related_name="lesson_set",
     )
     video_url = models.URLField(
@@ -81,6 +93,18 @@ class Lesson(models.Model):
         verbose_name="Владелец",
         help_text="Укажите владельца урока",
     )
+    stripe_product_id = models.CharField(
+        max_length=100,
+        blank=True,
+        null=True,
+        verbose_name="ID продукта Stripe"
+    )
+    price = models.PositiveIntegerField(
+        default=0,
+        blank=True,
+        null=True,
+        verbose_name='Цена урока'
+    )
 
     class Meta:
         verbose_name = "Урок"
@@ -88,6 +112,7 @@ class Lesson(models.Model):
 
     def __str__(self):
         return self.title
+
 
 class Subscription(models.Model):
     user = models.ForeignKey(

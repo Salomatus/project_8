@@ -72,33 +72,52 @@ class User(AbstractUser):
 
 
 class Payment(models.Model):
-    PAYMENT_CHOICES = [
-        ("BANK_TRANSFER", "Банковский перевод"),
-        ("CASH", "Наличными"),
-    ]
-
-    owner = models.ForeignKey(
-        User, on_delete=models.CASCADE, verbose_name="Пользователь"
+    payment_choices = {
+        "Cash": "наличные",
+        "Transfer": "перевод ",
+    }
+    user = models.ForeignKey(
+        User, on_delete=models.CASCADE, verbose_name="Пользователь", related_name="user"
     )
-    payment_date = models.DateField(default=datetime.now, verbose_name="Дата оплаты")
+    date = models.DateTimeField(auto_now_add=True, verbose_name="Дата")
     paid_course = models.ForeignKey(
         Course,
-        on_delete=models.SET_NULL,
+        on_delete=models.CASCADE,
         verbose_name="Оплаченный курс",
         blank=True,
         null=True,
+        related_name="paid_course",
     )
     paid_lesson = models.ForeignKey(
         Lesson,
-        on_delete=models.SET_NULL,
+        on_delete=models.CASCADE,
         verbose_name="Оплаченный урок",
         blank=True,
         null=True,
+        related_name="paid_lesson",
     )
-    amount = models.DecimalField(decimal_places=2, max_digits=20, verbose_name="Сумма")
-    type = models.CharField(
-        max_length=50, choices=PAYMENT_CHOICES, verbose_name="Способ оплаты"
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    payment_type = models.CharField(
+        max_length=50, choices=payment_choices, verbose_name="тип оплаты"
+    )
+    payment_method = models.CharField(
+        max_length=20,
+        choices=(("cash", "Наличные"), ("transfer", "Перевод на счет")),
+        null=True,
+        blank=True,
+        verbose_name="Способ оплаты",
+    )
+    session_id = models.CharField(
+        max_length=255, blank=True, null=True, verbose_name="ID сессии"
+    )
+    link = models.URLField(
+        max_length=400, blank=True, null=True, verbose_name="Ссылка на оплату"
     )
 
+    class Meta:
+        verbose_name = "Платеж"
+        verbose_name_plural = "Платежи"
+        ordering = ["-date"]
+
     def __str__(self):
-        return f"{self.owner} - {self.get_type_display()} - {self.amount}"
+        return f"Пользователь {self.user} оплатил {self.amount}"
